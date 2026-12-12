@@ -2,7 +2,7 @@
 
 # FBCPINN
 ## Run the experiment
-
+The code is on the master branch.
 Open a terminal in the folder containing [main.py](main.py). Use Python 3.10 with PyTorch 2.7.1, NumPy 1.26.4 and pandas 2.3.1. The package includes the cycling data and [prior edge table](prior.csv).
 
 Run all eight models on HUST with the default settings.
