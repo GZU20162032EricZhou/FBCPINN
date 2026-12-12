@@ -1,0 +1,7 @@
+cause,effect
+CC charge time,CC Q
+CC charge time,voltage slope
+CV charge time,CV Q
+CV charge time,current slope
+CC charge time,CV charge time
+CC Q,CV Q
