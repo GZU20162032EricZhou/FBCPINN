@@ -14,6 +14,7 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 os.environ.setdefault("CUDA_CACHE_MAXSIZE", "2147483648")
 
 import numpy as np
+import pandas as pd
 import torch
 from dataset import BatteryDomainData
 from models import build_model
@@ -21,6 +22,7 @@ from settings import DATASETS, MODELS, Settings, sgdr_boundaries
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 RESULTS = Path(__file__).resolve().parent / "results"
+METRICS = ("MSE", "MAE", "MAPE", "RMSE", "VMSE")
 
 
 class WeightEMA:
@@ -116,6 +118,21 @@ def compare(args):
     return means
 
 
+def report(args, means, output):
+    """Save and display one table after every model has finished all runs."""
+    table = pd.DataFrame(means, columns=METRICS)
+    table.insert(0, "Model", MODELS)
+    output.mkdir(parents=True, exist_ok=True)
+    table.to_csv(output / f"{args.dataset}.csv", index=False, float_format="%.12g")
+
+    title = f"{args.dataset} | Mean over {args.runs} run{'s' if args.runs != 1 else ''}"
+    width = max(map(len, MODELS))
+    columns = table.rename(columns={"MAPE": "MAPE (%)"}).columns[1:]
+    header = f"{'Model':<{width}}" + "".join(f"{col:>12}" for col in columns)
+    rows = [f"{name:<{width}}" + "".join(f"{v:12.8f}" for v in row) for name, row in zip(MODELS, means)]
+    print(title, header, *rows, sep="\n", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--datasets", nargs="+", choices=DATASETS, default=[Settings.dataset])
@@ -135,11 +152,7 @@ def main():
         args = Settings(
             dataset=dataset, runs=cli.runs, seed0=cli.seed0, epochs=cli.epochs, batch_size=cli.batch_size
         )
-        means = compare(args)
-        text = "".join(",".join(f"{v:.12g}" for v in row) + "\n" for row in means)
-        cli.output.mkdir(parents=True, exist_ok=True)
-        (cli.output / f"{dataset}.csv").write_text(text, encoding="ascii")
-        print(text, end="", flush=True)
+        report(args, compare(args), cli.output)
 
 
 if __name__ == "__main__":
