@@ -135,7 +135,7 @@ def report(args, means, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--datasets", nargs="+", choices=DATASETS, default=[Settings.dataset])
+    parser.add_argument("--datasets", nargs="+", choices=DATASETS, default=DATASETS)
     parser.add_argument("--runs", type=int, default=Settings.runs)
     parser.add_argument("--seed0", type=int, default=Settings.seed0)
     parser.add_argument("--epochs", type=int, default=Settings.epochs)
